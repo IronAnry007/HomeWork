@@ -1,14 +1,16 @@
 import functools
+from collections.abc import Callable
+from typing import Any
 
 
-def log(filename=None):
+def log(filename: str | None = None) -> Callable:
     """Логирует результат или ошибку выполнения функции.
-    filename задан — пишет в файл, иначе выводит в консоль.
-    """
-    def decorator(func):
+    filename задан — пишет в файл, иначе выводит в консоль."""
+
+    def decorator(func: Callable) -> Callable:
         @functools.wraps(func)
-        def wrapper(*args, **kwargs):
-            def write(message):
+        def wrapper(*args: Any, **kwargs: Any) -> Any:
+            def write(message: str) -> None:
                 if filename:
                     with open(filename, "a", encoding="utf-8") as f:
                         f.write(message + "\n")
@@ -22,11 +24,7 @@ def log(filename=None):
                 raise
             write(f"{func.__name__} ok")
             return result
-        return wrapper
 
-    if callable(filename) and not isinstance(filename, str):
-        func = filename
-        filename = None
-        return decorator(func)
+        return wrapper
 
     return decorator
